@@ -20,6 +20,16 @@ O projeto será desenvolvido utilizando a metodologia ágil Scrum, com o planeja
 - Histórico de leituras;
 - Avaliação e resenha de livros concluídos.
 
+## Fora do escopo inicial
+
+Para manter o projeto compatível com o prazo da disciplina, inicialmente não serão desenvolvidos:
+
+- Aplicativo mobile nativo;
+- Chat em tempo real;
+- Sistema de pagamentos ou assinaturas;
+- Integração com lojas de livros;
+- Integração automática com serviços de videochamada.
+
 ## Tecnologias
 
 ### Frontend
