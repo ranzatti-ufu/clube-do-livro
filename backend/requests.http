@@ -1,0 +1,8 @@
+POST http://localhost:8080/api/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Ricardo Ranzatti",
+  "email": "ricardo.teste@example.com",
+  "senha": "Senha123"
+}

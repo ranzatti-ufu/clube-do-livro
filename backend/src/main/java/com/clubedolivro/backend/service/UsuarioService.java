@@ -1,0 +1,48 @@
+package com.clubedolivro.backend.service;
+
+import com.clubedolivro.backend.dto.CadastroUsuarioRequest;
+import com.clubedolivro.backend.dto.UsuarioResponse;
+import com.clubedolivro.backend.model.Usuario;
+import com.clubedolivro.backend.repository.UsuarioRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Locale;
+
+@Service
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder
+    ) {
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Transactional
+    public UsuarioResponse cadastrar(CadastroUsuarioRequest request) {
+        String nome = request.nome().trim();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+
+        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "E-mail já cadastrado"
+            );
+        }
+
+        String senhaHash = passwordEncoder.encode(request.senha());
+
+        Usuario usuario = new Usuario(nome, email, senhaHash);
+        Usuario usuarioSalvo = usuarioRepository.save(usuario);
+
+        return UsuarioResponse.from(usuarioSalvo);
+    }
+}
