@@ -277,3 +277,41 @@
     font-size: 32px;
   }
 }
+
+.mensagem {
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  border: 1px solid;
+  border-radius: 10px;
+}
+
+.mensagem-sucesso {
+  color: #22543d;
+  background: #e7f5ec;
+  border-color: #9fd4b3;
+}
+
+.mensagem-erro {
+  color: #8a2d2d;
+  background: #fceaea;
+  border-color: #e7b1b1;
+}
+
+.campo input:disabled {
+  color: #817a70;
+  background: #f2efe9;
+  cursor: not-allowed;
+}
+
+.botao-cadastrar:disabled,
+.mostrar-senha:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.botao-cadastrar:disabled {
+  box-shadow: none;
+  transform: none;
+}

@@ -1,11 +1,72 @@
 import { useState, type FormEvent } from 'react'
 import './App.css'
 
-function App() {
-  const [mostrarSenha, setMostrarSenha] = useState(false)
+type UsuarioResponse = {
+  id: string
+  nome: string
+  email: string
+  criadoEm: string
+}
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+function App() {
+  const [nome, setNome] = useState('')
+  const [email, setEmail] = useState('')
+  const [senha, setSenha] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+  const [mensagem, setMensagem] = useState('')
+  const [sucesso, setSucesso] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    setEnviando(true)
+    setMensagem('')
+    setSucesso(false)
+
+    try {
+      const response = await fetch('http://localhost:8080/api/usuarios', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          nome,
+          email,
+          senha,
+        }),
+      })
+
+      if (response.status === 409) {
+        throw new Error('Este e-mail já está cadastrado.')
+      }
+
+      if (response.status === 400) {
+        throw new Error('Verifique os dados informados.')
+      }
+
+      if (!response.ok) {
+        throw new Error('Não foi possível concluir o cadastro.')
+      }
+
+      const usuario: UsuarioResponse = await response.json()
+
+      setSucesso(true)
+      setMensagem(`Cadastro concluído! Bem-vindo, ${usuario.nome}.`)
+      setNome('')
+      setEmail('')
+      setSenha('')
+    } catch (erro) {
+      setSucesso(false)
+
+      if (erro instanceof Error) {
+        setMensagem(erro.message)
+      } else {
+        setMensagem('Ocorreu um erro inesperado.')
+      }
+    } finally {
+      setEnviando(false)
+    }
   }
 
   return (
@@ -46,7 +107,10 @@ function App() {
                     name="nome"
                     type="text"
                     placeholder="Digite seu nome"
+                    value={nome}
+                    onChange={(event) => setNome(event.target.value)}
                     maxLength={100}
+                    disabled={enviando}
                     required
                 />
               </div>
@@ -58,6 +122,9 @@ function App() {
                     name="email"
                     type="email"
                     placeholder="voce@exemplo.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    disabled={enviando}
                     required
                 />
               </div>
@@ -71,8 +138,11 @@ function App() {
                       name="senha"
                       type={mostrarSenha ? 'text' : 'password'}
                       placeholder="Mínimo de 8 caracteres"
+                      value={senha}
+                      onChange={(event) => setSenha(event.target.value)}
                       minLength={8}
                       maxLength={72}
+                      disabled={enviando}
                       required
                   />
 
@@ -80,6 +150,7 @@ function App() {
                       className="mostrar-senha"
                       type="button"
                       onClick={() => setMostrarSenha(!mostrarSenha)}
+                      disabled={enviando}
                       aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
                   >
                     {mostrarSenha ? 'Ocultar' : 'Mostrar'}
@@ -87,8 +158,22 @@ function App() {
                 </div>
               </div>
 
-              <button className="botao-cadastrar" type="submit">
-                Criar minha conta
+              {mensagem && (
+                  <div
+                      className={`mensagem ${sucesso ? 'mensagem-sucesso' : 'mensagem-erro'}`}
+                      role="status"
+                      aria-live="polite"
+                  >
+                    {mensagem}
+                  </div>
+              )}
+
+              <button
+                  className="botao-cadastrar"
+                  type="submit"
+                  disabled={enviando}
+              >
+                {enviando ? 'Cadastrando...' : 'Criar minha conta'}
               </button>
             </form>
 
