@@ -1,6 +1,9 @@
 package com.clubedolivro.backend.service;
 
+import com.clubedolivro.backend.dto.AtualizarFotoPerfilRequest;
+import com.clubedolivro.backend.dto.AtualizarPerfilRequest;
 import com.clubedolivro.backend.dto.CadastroUsuarioRequest;
+import com.clubedolivro.backend.dto.PerfilUsuarioResponse;
 import com.clubedolivro.backend.dto.UsuarioResponse;
 import com.clubedolivro.backend.model.Usuario;
 import com.clubedolivro.backend.repository.UsuarioRepository;
@@ -9,12 +12,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import com.clubedolivro.backend.dto.PerfilUsuarioResponse;
-import java.util.UUID;
-import com.clubedolivro.backend.dto.AtualizarPerfilRequest;
-import com.clubedolivro.backend.dto.AtualizarFotoPerfilRequest;
 
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 public class UsuarioService {
@@ -52,26 +52,19 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public PerfilUsuarioResponse consultarPerfil(UUID id) {
-        Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuário não encontrado"
-                ));
-
+        Usuario usuario = buscarUsuario(id);
         return PerfilUsuarioResponse.from(usuario);
     }
 
     @Transactional
     public PerfilUsuarioResponse atualizarPerfil(
             UUID id,
+            UUID usuarioSolicitanteId,
             AtualizarPerfilRequest request
     ) {
-        Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuário não encontrado"
-                ));
+        validarAcessoAoProprioPerfil(id, usuarioSolicitanteId);
 
+        Usuario usuario = buscarUsuario(id);
         usuario.setNome(request.nome().trim());
         Usuario usuarioAtualizado = usuarioRepository.save(usuario);
 
@@ -81,17 +74,35 @@ public class UsuarioService {
     @Transactional
     public PerfilUsuarioResponse atualizarFotoPerfil(
             UUID id,
+            UUID usuarioSolicitanteId,
             AtualizarFotoPerfilRequest request
     ) {
-        Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuário não encontrado"
-                ));
+        validarAcessoAoProprioPerfil(id, usuarioSolicitanteId);
 
+        Usuario usuario = buscarUsuario(id);
         usuario.setFotoPerfilUrl(request.fotoPerfilUrl().trim());
         Usuario usuarioAtualizado = usuarioRepository.save(usuario);
 
         return PerfilUsuarioResponse.from(usuarioAtualizado);
+    }
+
+    private Usuario buscarUsuario(UUID id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado"
+                ));
+    }
+
+    private void validarAcessoAoProprioPerfil(
+            UUID id,
+            UUID usuarioSolicitanteId
+    ) {
+        if (!id.equals(usuarioSolicitanteId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Você não pode alterar o perfil de outro usuário"
+            );
+        }
     }
 }
