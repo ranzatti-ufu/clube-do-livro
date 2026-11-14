@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.clubedolivro.backend.dto.PerfilUsuarioResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import com.clubedolivro.backend.dto.AtualizarPerfilRequest;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import java.util.UUID;
 
@@ -37,5 +39,13 @@ public class UsuarioController {
     @GetMapping("/{id}/perfil")
     public PerfilUsuarioResponse consultarPerfil(@PathVariable UUID id) {
         return usuarioService.consultarPerfil(id);
+    }
+
+    @PutMapping("/{id}/perfil")
+    public PerfilUsuarioResponse atualizarPerfil(
+            @PathVariable UUID id,
+            @Valid @RequestBody AtualizarPerfilRequest request
+    ) {
+        return usuarioService.atualizarPerfil(id, request);
     }
 }

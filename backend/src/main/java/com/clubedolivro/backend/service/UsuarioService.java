@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import com.clubedolivro.backend.dto.PerfilUsuarioResponse;
 import java.util.UUID;
+import com.clubedolivro.backend.dto.AtualizarPerfilRequest;
 
 import java.util.Locale;
 
@@ -57,5 +58,22 @@ public class UsuarioService {
                 ));
 
         return PerfilUsuarioResponse.from(usuario);
+    }
+
+    @Transactional
+    public PerfilUsuarioResponse atualizarPerfil(
+            UUID id,
+            AtualizarPerfilRequest request
+    ) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado"
+                ));
+
+        usuario.setNome(request.nome().trim());
+        Usuario usuarioAtualizado = usuarioRepository.save(usuario);
+
+        return PerfilUsuarioResponse.from(usuarioAtualizado);
     }
 }
