@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import com.clubedolivro.backend.dto.AtualizarPerfilRequest;
 import org.springframework.web.bind.annotation.PutMapping;
+import com.clubedolivro.backend.dto.AtualizarFotoPerfilRequest;
 
 import java.util.UUID;
 
@@ -47,5 +48,13 @@ public class UsuarioController {
             @Valid @RequestBody AtualizarPerfilRequest request
     ) {
         return usuarioService.atualizarPerfil(id, request);
+    }
+
+    @PutMapping("/{id}/perfil/foto")
+    public PerfilUsuarioResponse atualizarFotoPerfil(
+            @PathVariable UUID id,
+            @Valid @RequestBody AtualizarFotoPerfilRequest request
+    ) {
+        return usuarioService.atualizarFotoPerfil(id, request);
     }
 }
