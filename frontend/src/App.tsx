@@ -56,6 +56,8 @@ function App() {
 
       const usuario: UsuarioResponse = await response.json()
 
+      localStorage.setItem('usuarioId', usuario.id)
+
       setSucesso(true)
       setMensagem(`Cadastro concluído! Bem-vindo, ${usuario.nome}.`)
       setNome('')
