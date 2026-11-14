@@ -10,6 +10,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import com.clubedolivro.backend.dto.PerfilUsuarioResponse;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -27,5 +32,10 @@ public class UsuarioController {
             @Valid @RequestBody CadastroUsuarioRequest request
     ) {
         return usuarioService.cadastrar(request);
+    }
+
+    @GetMapping("/{id}/perfil")
+    public PerfilUsuarioResponse consultarPerfil(@PathVariable UUID id) {
+        return usuarioService.consultarPerfil(id);
     }
 }

@@ -9,6 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.clubedolivro.backend.dto.PerfilUsuarioResponse;
+import java.util.UUID;
 
 import java.util.Locale;
 
@@ -44,5 +46,16 @@ public class UsuarioService {
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
 
         return UsuarioResponse.from(usuarioSalvo);
+    }
+
+    @Transactional(readOnly = true)
+    public PerfilUsuarioResponse consultarPerfil(UUID id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado"
+                ));
+
+        return PerfilUsuarioResponse.from(usuario);
     }
 }
