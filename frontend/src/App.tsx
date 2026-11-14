@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import './App.css'
+import Perfil from './Perfil'
 
 type UsuarioResponse = {
   id: string
@@ -16,6 +17,10 @@ function App() {
   const [enviando, setEnviando] = useState(false)
   const [mensagem, setMensagem] = useState('')
   const [sucesso, setSucesso] = useState(false)
+
+  if (window.location.pathname === '/perfil') {
+    return <Perfil />
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

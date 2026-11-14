@@ -1,0 +1,259 @@
+.perfil-page {
+  min-height: 100vh;
+  color: #29251f;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(71, 112, 93, 0.12), transparent 28%),
+    #f8f5ef;
+}
+
+.perfil-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px clamp(24px, 6vw, 88px);
+  color: #fff;
+  background: #2f5545;
+}
+
+.perfil-marca {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.perfil-marca-icone {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 13px;
+  place-items: center;
+}
+
+.perfil-voltar {
+  color: #e5eee9;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.perfil-voltar:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.perfil-conteudo {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 64px 0;
+}
+
+.perfil-introducao {
+  margin-bottom: 30px;
+}
+
+.perfil-etapa {
+  margin: 0 0 8px;
+  color: #47705d;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.perfil-introducao h1 {
+  margin: 0 0 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(38px, 5vw, 54px);
+}
+
+.perfil-introducao > p:last-child {
+  margin: 0;
+  color: #756e64;
+  font-size: 17px;
+}
+
+.perfil-card {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5dfd4;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(63, 52, 37, 0.1);
+}
+
+.perfil-resumo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 54px 34px;
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(160deg, #294b3b, #47705d);
+}
+
+.perfil-avatar {
+  display: grid;
+  width: 132px;
+  height: 132px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  color: #355b49;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 42px;
+  font-weight: 700;
+  background: #eef4f0;
+  border: 5px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  place-items: center;
+}
+
+.perfil-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.perfil-resumo h2 {
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26px;
+}
+
+.perfil-resumo p {
+  margin: 0;
+  color: #dce8e1;
+  overflow-wrap: anywhere;
+}
+
+.perfil-status {
+  margin-top: 24px;
+  padding: 7px 14px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.perfil-formulario-area {
+  padding: 48px;
+}
+
+.perfil-formulario-cabecalho {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.perfil-formulario-cabecalho h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32px;
+}
+
+.perfil-formulario-cabecalho > span {
+  color: #8a8277;
+  font-size: 12px;
+}
+
+.perfil-formulario {
+  display: grid;
+  gap: 20px;
+}
+
+.perfil-formulario .campo small {
+  color: #8a8277;
+  font-size: 12px;
+}
+
+.perfil-acoes {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.botao-secundario,
+.botao-salvar {
+  display: inline-grid;
+  min-width: 150px;
+  height: 50px;
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 800;
+  border-radius: 11px;
+  cursor: pointer;
+  place-items: center;
+}
+
+.botao-secundario {
+  box-sizing: border-box;
+  color: #355b49;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #b9c9c0;
+}
+
+.botao-salvar {
+  color: #fff;
+  background: #355b49;
+  border: 0;
+}
+
+.botao-salvar:hover {
+  background: #294b3b;
+}
+
+@media (max-width: 780px) {
+  .perfil-card {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil-resumo {
+    padding: 38px 24px;
+  }
+
+  .perfil-avatar {
+    width: 108px;
+    height: 108px;
+  }
+}
+
+@media (max-width: 520px) {
+  .perfil-topo,
+  .perfil-formulario-cabecalho,
+  .perfil-acoes {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .perfil-topo {
+    gap: 16px;
+  }
+
+  .perfil-conteudo {
+    width: min(100% - 24px, 1120px);
+    padding: 36px 0;
+  }
+
+  .perfil-formulario-area {
+    padding: 30px 22px;
+  }
+
+  .botao-secundario,
+  .botao-salvar {
+    width: 100%;
+  }
+}
