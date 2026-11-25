@@ -1,7 +1,7 @@
 package com.clubedolivro.backend.service;
 
+import com.clubedolivro.backend.dto.ClubeRequest;
 import com.clubedolivro.backend.dto.ClubeResponse;
-import com.clubedolivro.backend.dto.CriarClubeRequest;
 import com.clubedolivro.backend.model.Clube;
 import com.clubedolivro.backend.model.Usuario;
 import com.clubedolivro.backend.repository.ClubeRepository;
@@ -25,7 +25,7 @@ public class ClubeService {
     }
 
     @Transactional
-    public ClubeResponse criar(UUID usuarioId, CriarClubeRequest request) {
+    public ClubeResponse criar(UUID usuarioId, ClubeRequest request) {
         Usuario organizador = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Usuário não encontrado"
@@ -33,5 +33,31 @@ public class ClubeService {
 
         Clube clube = new Clube(request.nome().strip(), request.descricao().strip(), organizador);
         return ClubeResponse.from(clubeRepository.save(clube));
+    }
+
+    @Transactional(readOnly = true)
+    public ClubeResponse consultar(UUID id) {
+        return ClubeResponse.from(buscarClube(id));
+    }
+
+    @Transactional
+    public ClubeResponse atualizar(UUID id, UUID usuarioId, ClubeRequest request) {
+        Clube clube = buscarClube(id);
+        if (!clube.getOrganizador().getId().equals(usuarioId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Somente o organizador pode editar o clube"
+            );
+        }
+
+        clube.setNome(request.nome().strip());
+        clube.setDescricao(request.descricao().strip());
+        return ClubeResponse.from(clube);
+    }
+
+    private Clube buscarClube(UUID id) {
+        return clubeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Clube não encontrado"
+                ));
     }
 }
