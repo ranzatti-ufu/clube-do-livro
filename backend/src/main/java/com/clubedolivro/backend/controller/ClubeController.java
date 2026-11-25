@@ -7,24 +7,24 @@ import com.clubedolivro.backend.dto.ClubeResponse;
 import com.clubedolivro.backend.service.ClubeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/clubes")
-public class
-ClubeController {
+public class ClubeController {
 
     private final ClubeService clubeService;
 
@@ -32,13 +32,18 @@ ClubeController {
         this.clubeService = clubeService;
     }
 
+    @GetMapping("/csrf")
+    public CsrfToken csrf(CsrfToken token) {
+        return token;
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ClubeResponse criar(
-            @RequestHeader("X-Usuario-Id") UUID usuarioId,
+            Principal solicitante,
             @Valid @RequestBody ClubeRequest request
     ) {
-        return clubeService.criar(usuarioId, request);
+        return clubeService.criar(usuarioId(solicitante), request);
     }
 
     @GetMapping("/{id}")
@@ -49,37 +54,41 @@ ClubeController {
     @PutMapping("/{id}")
     public ClubeResponse atualizar(
             @PathVariable UUID id,
-            @RequestHeader("X-Usuario-Id") UUID usuarioId,
+            Principal solicitante,
             @Valid @RequestBody ClubeRequest request
     ) {
-        return clubeService.atualizar(id, usuarioId, request);
+        return clubeService.atualizar(id, usuarioId(solicitante), request);
     }
 
     @GetMapping("/{id}/membros")
     public List<ClubeMembroResponse> listarMembros(
             @PathVariable UUID id,
-            @RequestHeader("X-Usuario-Id") UUID usuarioId
+            Principal solicitante
     ) {
-        return clubeService.listarMembros(id, usuarioId);
+        return clubeService.listarMembros(id, usuarioId(solicitante));
     }
 
     @PostMapping("/{id}/membros")
     @ResponseStatus(HttpStatus.CREATED)
     public ClubeMembroResponse adicionarMembro(
             @PathVariable UUID id,
-            @RequestHeader("X-Usuario-Id") UUID usuarioId,
+            Principal solicitante,
             @Valid @RequestBody AdicionarClubeMembroRequest request
     ) {
-        return clubeService.adicionarMembro(id, usuarioId, request);
+        return clubeService.adicionarMembro(id, usuarioId(solicitante), request);
     }
 
     @DeleteMapping("/{id}/membros/{membroUsuarioId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removerMembro(
             @PathVariable UUID id,
-            @RequestHeader("X-Usuario-Id") UUID usuarioId,
+            Principal solicitante,
             @PathVariable UUID membroUsuarioId
     ) {
-        clubeService.removerMembro(id, usuarioId, membroUsuarioId);
+        clubeService.removerMembro(id, usuarioId(solicitante), membroUsuarioId);
+    }
+
+    private UUID usuarioId(Principal solicitante) {
+        return UUID.fromString(solicitante.getName());
     }
 }
