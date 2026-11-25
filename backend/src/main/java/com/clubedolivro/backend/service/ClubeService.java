@@ -1,9 +1,13 @@
 package com.clubedolivro.backend.service;
 
+import com.clubedolivro.backend.dto.AdicionarClubeMembroRequest;
+import com.clubedolivro.backend.dto.ClubeMembroResponse;
 import com.clubedolivro.backend.dto.ClubeRequest;
 import com.clubedolivro.backend.dto.ClubeResponse;
 import com.clubedolivro.backend.model.Clube;
+import com.clubedolivro.backend.model.ClubeMembro;
 import com.clubedolivro.backend.model.Usuario;
+import com.clubedolivro.backend.repository.ClubeMembroRepository;
 import com.clubedolivro.backend.repository.ClubeRepository;
 import com.clubedolivro.backend.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
@@ -11,16 +15,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
 public class ClubeService {
 
     private final ClubeRepository clubeRepository;
+    private final ClubeMembroRepository clubeMembroRepository;
     private final UsuarioRepository usuarioRepository;
 
-    public ClubeService(ClubeRepository clubeRepository, UsuarioRepository usuarioRepository) {
+    public ClubeService(
+            ClubeRepository clubeRepository,
+            ClubeMembroRepository clubeMembroRepository,
+            UsuarioRepository usuarioRepository
+    ) {
         this.clubeRepository = clubeRepository;
+        this.clubeMembroRepository = clubeMembroRepository;
         this.usuarioRepository = usuarioRepository;
     }
 
@@ -43,15 +54,66 @@ public class ClubeService {
     @Transactional
     public ClubeResponse atualizar(UUID id, UUID usuarioId, ClubeRequest request) {
         Clube clube = buscarClube(id);
-        if (!clube.getOrganizador().getId().equals(usuarioId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "Somente o organizador pode editar o clube"
-            );
-        }
+        validarOrganizador(clube, usuarioId);
 
         clube.setNome(request.nome().strip());
         clube.setDescricao(request.descricao().strip());
         return ClubeResponse.from(clube);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClubeMembroResponse> listarMembros(UUID clubeId, UUID solicitanteId) {
+        validarOrganizador(buscarClube(clubeId), solicitanteId);
+        return clubeMembroRepository.findAllByClube_IdOrderByUsuario_NomeAsc(clubeId).stream()
+                .map(ClubeMembroResponse::from)
+                .toList();
+    }
+
+    @Transactional
+    public ClubeMembroResponse adicionarMembro(
+            UUID clubeId, UUID solicitanteId, AdicionarClubeMembroRequest request
+    ) {
+        Clube clube = buscarClubeParaAlterarMembros(clubeId, solicitanteId);
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(request.email().strip())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Nenhum usuário cadastrado com esse e-mail"
+                ));
+
+        if (usuario.getId().equals(clube.getOrganizador().getId())
+                || clubeMembroRepository.existsByClube_IdAndUsuario_Id(clubeId, usuario.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Esse usuário já participa do clube"
+            );
+        }
+
+        return ClubeMembroResponse.from(clubeMembroRepository.save(new ClubeMembro(clube, usuario)));
+    }
+
+    @Transactional
+    public void removerMembro(UUID clubeId, UUID solicitanteId, UUID membroUsuarioId) {
+        buscarClubeParaAlterarMembros(clubeId, solicitanteId);
+        ClubeMembro membro = clubeMembroRepository.findByClube_IdAndUsuario_Id(clubeId, membroUsuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Membro não encontrado neste clube"
+                ));
+        clubeMembroRepository.delete(membro);
+    }
+
+    private Clube buscarClubeParaAlterarMembros(UUID clubeId, UUID solicitanteId) {
+        Clube clube = clubeRepository.findByIdForUpdate(clubeId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Clube não encontrado"
+                ));
+        validarOrganizador(clube, solicitanteId);
+        return clube;
+    }
+
+    private void validarOrganizador(Clube clube, UUID solicitanteId) {
+        if (!clube.getOrganizador().getId().equals(solicitanteId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Operação reservada ao organizador do clube"
+            );
+        }
     }
 
     private Clube buscarClube(UUID id) {
