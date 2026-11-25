@@ -4,6 +4,7 @@ import com.clubedolivro.backend.dto.AdicionarClubeMembroRequest;
 import com.clubedolivro.backend.dto.ClubeMembroResponse;
 import com.clubedolivro.backend.dto.ClubeRequest;
 import com.clubedolivro.backend.dto.ClubeResponse;
+import com.clubedolivro.backend.dto.ContaClubeResponse;
 import com.clubedolivro.backend.model.Clube;
 import com.clubedolivro.backend.model.ClubeMembro;
 import com.clubedolivro.backend.model.Usuario;
@@ -37,13 +38,23 @@ public class ClubeService {
 
     @Transactional
     public ClubeResponse criar(UUID usuarioId, ClubeRequest request) {
-        Usuario organizador = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Usuário não encontrado"
-                ));
+        Usuario organizador = buscarUsuario(usuarioId);
 
         Clube clube = new Clube(request.nome().strip(), request.descricao().strip(), organizador);
         return ClubeResponse.from(clubeRepository.save(clube));
+    }
+
+    @Transactional(readOnly = true)
+    public ContaClubeResponse consultarConta(UUID usuarioId) {
+        Usuario usuario = buscarUsuario(usuarioId);
+        return new ContaClubeResponse(usuario.getNome(), usuario.getEmail());
+    }
+
+    private Usuario buscarUsuario(UUID usuarioId) {
+        return usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Usuário não encontrado"
+                ));
     }
 
     @Transactional(readOnly = true)

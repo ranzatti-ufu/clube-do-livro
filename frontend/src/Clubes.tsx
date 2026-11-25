@@ -7,6 +7,11 @@ type Membro = {
   email: string
 }
 
+type ContaAutenticada = {
+  nome: string
+  email: string
+}
+
 type Clube = {
   id: string
   nome: string
@@ -53,6 +58,7 @@ async function alterar(caminho: string, autorizacao: string, method: string, dad
 
 function Clubes() {
   const [autorizacao, setAutorizacao] = useState('')
+  const [contaAutenticada, setContaAutenticada] = useState<ContaAutenticada | null>(null)
   const [conta, setConta] = useState('')
   const [senha, setSenha] = useState('')
   const [ocupado, setOcupado] = useState(false)
@@ -96,9 +102,14 @@ function Clubes() {
     void executar(async () => {
       const bytes = new TextEncoder().encode(`${conta.trim()}:${senha}`)
       const identificacao = 'Basic ' + btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-      const resposta = await requisitar('', identificacao)
-      const lista: Clube[] = await resposta.json()
+      const [respostaClubes, respostaConta] = await Promise.all([
+        requisitar('', identificacao),
+        requisitar('/conta', identificacao),
+      ])
+      const lista: Clube[] = await respostaClubes.json()
+      const dadosConta: ContaAutenticada = await respostaConta.json()
       setClubes(lista)
+      setContaAutenticada(dadosConta)
       setAutorizacao(identificacao)
       setSenha('')
     })
@@ -108,6 +119,7 @@ function Clubes() {
     preencherFormulario()
     setClubes([])
     setAutorizacao('')
+    setContaAutenticada(null)
     setConta('')
     setSenha('')
   }
@@ -173,7 +185,13 @@ function Clubes() {
           <span className="perfil-marca-icone" aria-hidden="true">📚</span>
           <span>Clube do Livro</span>
         </a>
-        <nav className="perfil-navegacao" aria-label="Navegação principal">
+        <nav className="perfil-navegacao clubes-navegacao" aria-label="Navegação principal">
+          {contaAutenticada && (
+            <div className="clubes-conta">
+              <strong>{contaAutenticada.nome}</strong>
+              <span>{contaAutenticada.email}</span>
+            </div>
+          )}
           <a className="perfil-voltar" href="/perfil">Meu perfil</a>
           {autorizacao && (
             <button className="perfil-voltar clubes-sair" type="button" onClick={sair} disabled={ocupado}>Sair</button>

@@ -4,6 +4,7 @@ import com.clubedolivro.backend.dto.AdicionarClubeMembroRequest;
 import com.clubedolivro.backend.dto.ClubeMembroResponse;
 import com.clubedolivro.backend.dto.ClubeRequest;
 import com.clubedolivro.backend.dto.ClubeResponse;
+import com.clubedolivro.backend.dto.ContaClubeResponse;
 import com.clubedolivro.backend.service.ClubeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -35,6 +36,11 @@ public class ClubeController {
     @GetMapping("/csrf")
     public CsrfToken csrf(CsrfToken token) {
         return token;
+    }
+
+    @GetMapping("/conta")
+    public ContaClubeResponse consultarConta(Principal solicitante) {
+        return clubeService.consultarConta(usuarioId(solicitante));
     }
 
     @GetMapping

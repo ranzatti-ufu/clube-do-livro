@@ -32,7 +32,7 @@ public class ClubeSecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/clubes/csrf").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/clubes/csrf", "/api/clubes/conta").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/clubes/{id}").permitAll()
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())

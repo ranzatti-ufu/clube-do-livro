@@ -32,6 +32,23 @@
   cursor: pointer;
 }
 
+.clubes-navegacao {
+  align-items: center;
+}
+
+.clubes-conta {
+  display: grid;
+  gap: 2px;
+  max-width: 280px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.clubes-conta span {
+  color: #e7f5ec;
+  font-size: 13px;
+}
+
 .clubes-page button:disabled {
   opacity: 0.65;
   cursor: not-allowed;
