@@ -51,6 +51,13 @@ public class ClubeService {
         return ClubeResponse.from(buscarClube(id));
     }
 
+    @Transactional(readOnly = true)
+    public List<ClubeResponse> listarDoOrganizador(UUID organizadorId) {
+        return clubeRepository.findAllByOrganizador_IdOrderByNomeAscIdAsc(organizadorId).stream()
+                .map(ClubeResponse::from)
+                .toList();
+    }
+
     @Transactional
     public ClubeResponse atualizar(UUID id, UUID usuarioId, ClubeRequest request) {
         Clube clube = buscarClube(id);

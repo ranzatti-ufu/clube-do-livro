@@ -13,6 +13,30 @@
   border-radius: 20px;
 }
 
+.clubes-login {
+  max-width: 480px;
+}
+
+.clubes-login a {
+  color: #355b49;
+}
+
+.clubes-login .mensagem {
+  margin: 0;
+}
+
+.clubes-sair {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.clubes-page button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .clubes-menu h2,
 .clubes-painel h2 {
   margin: 0 0 20px;

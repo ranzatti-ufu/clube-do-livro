@@ -37,6 +37,11 @@ public class ClubeController {
         return token;
     }
 
+    @GetMapping
+    public List<ClubeResponse> listar(Principal solicitante) {
+        return clubeService.listarDoOrganizador(usuarioId(solicitante));
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ClubeResponse criar(
