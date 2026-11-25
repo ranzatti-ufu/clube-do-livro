@@ -138,7 +138,10 @@ function Perfil() {
           <span>Clube do Livro</span>
         </a>
 
-        <a className="perfil-voltar" href="/">Voltar ao cadastro</a>
+        <nav className="perfil-navegacao" aria-label="Navegação principal">
+          <a className="perfil-voltar" href="/clubes">Clubes</a>
+          <a className="perfil-voltar" href="/">Voltar ao cadastro</a>
+        </nav>
       </header>
 
       <section className="perfil-conteudo">

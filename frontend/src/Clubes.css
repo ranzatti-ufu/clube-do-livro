@@ -1,0 +1,113 @@
+.clubes-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.clubes-menu,
+.clubes-painel {
+  padding: clamp(20px, 4vw, 36px);
+  background: #fff;
+  border: 1px solid #e5dfd4;
+  border-radius: 20px;
+}
+
+.clubes-menu h2,
+.clubes-painel h2 {
+  margin: 0 0 20px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27px;
+}
+
+.clubes-menu .botao-salvar {
+  width: 100%;
+}
+
+.clubes-menu ul,
+.clubes-membros {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+}
+
+.clubes-menu li button {
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: #355b49;
+  background: #fff;
+  border: 1px solid #d8d1c5;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.clubes-menu li button[aria-pressed="true"] {
+  font-weight: 700;
+  background: #e7f5ec;
+  border-color: #9fd4b3;
+}
+
+.clubes-paineis {
+  display: grid;
+  gap: 20px;
+}
+
+.clubes-paineis > .mensagem {
+  margin: 0;
+}
+
+.clubes-painel textarea {
+  width: 100%;
+  padding: 12px 15px;
+  resize: vertical;
+  color: inherit;
+  font: inherit;
+  border: 1px solid #d8d1c5;
+  border-radius: 10px;
+}
+
+.clubes-form-membro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.clubes-membros li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5dfd4;
+}
+
+.clubes-membros li span {
+  overflow-wrap: anywhere;
+}
+
+.clubes-page :focus-visible {
+  outline: 2px solid #47705d;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .clubes-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .clubes-form-membro {
+    grid-template-columns: 1fr;
+  }
+
+  .clubes-membros li {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

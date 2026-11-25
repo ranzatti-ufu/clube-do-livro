@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import './App.css'
 import Perfil from './Perfil'
+import Clubes from './Clubes'
 
 type UsuarioResponse = {
   id: string
@@ -20,6 +21,10 @@ function App() {
 
   if (window.location.pathname === '/perfil') {
     return <Perfil />
+  }
+
+  if (window.location.pathname === '/clubes') {
+    return <Clubes />
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
