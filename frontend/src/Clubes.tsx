@@ -1,5 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type MouseEventHandler } from 'react'
 import './Clubes.css'
+import TelaAcesso from './TelaAcesso'
+import CampoSenha from './CampoSenha'
 
 type Membro = {
   usuarioId: string
@@ -7,18 +9,44 @@ type Membro = {
   email: string
 }
 
-type ContaAutenticada = {
+export type ContaAutenticada = {
+  id: string
   nome: string
   email: string
+}
+
+type PrimeiraLeitura = {
+  isbn: string | null
+  titulo: string
+  autor: string | null
+  editora: string | null
+  capaId: number | null
+  publicacao: string | null
+  idioma: string | null
+  paginas: number | null
+  sinopse: string | null
+}
+
+type ResultadoBuscaLivro = PrimeiraLeitura & {
+  capasDisponiveis: number[]
 }
 
 type Clube = {
   id: string
   nome: string
   descricao: string
+  primeiraLeitura: PrimeiraLeitura | null
 }
 
+const leituraVazia: PrimeiraLeitura = {
+  isbn: '', titulo: '', autor: '', editora: '', capaId: null,
+  publicacao: '', idioma: '', paginas: null, sinopse: '',
+}
 const api = 'http://localhost:8080/api/clubes'
+
+function urlCapa(id: number, tamanho: 'S' | 'M') {
+  return `https://covers.openlibrary.org/b/id/${id}-${tamanho}.jpg?default=false`
+}
 
 async function requisitar(caminho: string, autorizacao: string, opcoes: RequestInit = {}) {
   const headers = new Headers(opcoes.headers)
@@ -36,10 +64,17 @@ async function requisitar(caminho: string, autorizacao: string, opcoes: RequestI
   if (resposta.status === 401) throw new Error('E-mail ou senha inválidos.')
   if (resposta.status === 403) throw new Error('Esta operação exige a conta do organizador.')
   if (resposta.status === 409) throw new Error('Esse usuário já participa do clube.')
-  if (resposta.status === 400) throw new Error('Confira os dados informados.')
+  if (resposta.status === 400 && caminho.startsWith('/livros/')) {
+    throw new Error('Informe um ISBN-10 ou ISBN-13 válido.')
+  }
+  if (resposta.status === 400) throw new Error('Confira os dados informados. Se preencheu o ISBN, verifique se ele é válido.')
   if (resposta.status === 404) {
+    if (caminho.startsWith('/livros/')) throw new Error('Livro não encontrado. Você pode preencher os dados manualmente.')
     const erro = await resposta.json().catch(() => null)
     throw new Error(erro?.message || 'O clube ou o usuário informado não foi encontrado.')
+  }
+  if (resposta.status === 503 && caminho.startsWith('/livros/')) {
+    throw new Error('Catálogo indisponível. Você pode preencher os dados manualmente.')
   }
   if (!resposta.ok) throw new Error('Não foi possível concluir a operação.')
 
@@ -56,9 +91,14 @@ async function alterar(caminho: string, autorizacao: string, method: string, dad
   })
 }
 
-function Clubes() {
+type ClubesProps = {
+  navegar: MouseEventHandler<HTMLAnchorElement>
+  contaAutenticada: ContaAutenticada | null
+  onContaAlterada: (conta: ContaAutenticada | null) => void
+}
+
+function Clubes({ navegar, contaAutenticada, onContaAlterada }: ClubesProps) {
   const [autorizacao, setAutorizacao] = useState('')
-  const [contaAutenticada, setContaAutenticada] = useState<ContaAutenticada | null>(null)
   const [conta, setConta] = useState('')
   const [senha, setSenha] = useState('')
   const [ocupado, setOcupado] = useState(false)
@@ -68,6 +108,9 @@ function Clubes() {
   const [membrosCarregados, setMembrosCarregados] = useState(false)
   const [nome, setNome] = useState('')
   const [descricao, setDescricao] = useState('')
+  const [leitura, setLeitura] = useState<PrimeiraLeitura>(leituraVazia)
+  const [capas, setCapas] = useState<number[]>([])
+  const secaoLeitura = useRef<HTMLDetailsElement>(null)
   const [email, setEmail] = useState('')
   const [mensagem, setMensagem] = useState('')
   const [erro, setErro] = useState('')
@@ -77,6 +120,9 @@ function Clubes() {
     setClubeId(item?.id ?? null)
     setNome(item?.nome ?? '')
     setDescricao(item?.descricao ?? '')
+    setLeitura(item?.primeiraLeitura ?? leituraVazia)
+    setCapas([])
+    if (secaoLeitura.current) secaoLeitura.current.open = false
     setEmail('')
     setMembros([])
     setMembrosCarregados(false)
@@ -109,7 +155,7 @@ function Clubes() {
       const lista: Clube[] = await respostaClubes.json()
       const dadosConta: ContaAutenticada = await respostaConta.json()
       setClubes(lista)
-      setContaAutenticada(dadosConta)
+      onContaAlterada(dadosConta)
       setAutorizacao(identificacao)
       setSenha('')
     })
@@ -119,7 +165,7 @@ function Clubes() {
     preencherFormulario()
     setClubes([])
     setAutorizacao('')
-    setContaAutenticada(null)
+    onContaAlterada(null)
     setConta('')
     setSenha('')
   }
@@ -142,7 +188,22 @@ function Clubes() {
       return
     }
 
-    const dados = { nome: nome.trim(), descricao: descricao.trim() }
+    const titulo = leitura.titulo.trim()
+    const informouLeitura = clube?.primeiraLeitura || leitura.paginas || [
+      leitura.isbn, leitura.autor, leitura.editora, leitura.publicacao, leitura.idioma, leitura.sinopse,
+    ].some((valor) => valor?.trim())
+    if (informouLeitura && !titulo) {
+      if (secaoLeitura.current) secaoLeitura.current.open = true
+      setMensagem('')
+      setErro('Informe o título da primeira leitura.')
+      return
+    }
+
+    const dados = {
+      nome: nome.trim(),
+      descricao: descricao.trim(),
+      primeiraLeitura: titulo ? { ...leitura, titulo } : null,
+    }
     void executar(async () => {
       const resposta = await alterar(clube ? `/${clube.id}` : '', autorizacao, clube ? 'PUT' : 'POST', dados)
       const atualizado: Clube = await resposta.json()
@@ -152,8 +213,30 @@ function Clubes() {
       setClubeId(atualizado.id)
       setNome(atualizado.nome)
       setDescricao(atualizado.descricao)
+      setLeitura(atualizado.primeiraLeitura ?? leituraVazia)
       if (!clube) setMembrosCarregados(true)
       setMensagem(clube ? 'Alterações salvas.' : 'Clube criado com sucesso.')
+    })
+  }
+
+  function buscarLivro() {
+    const isbn = leitura.isbn?.replace(/[\s-]/g, '') ?? ''
+    if (!/^(?:[0-9]{9}[0-9Xx]|[0-9]{13})$/.test(isbn)) {
+      setMensagem('')
+      setErro('Informe um ISBN-10 ou ISBN-13 válido.')
+      return
+    }
+
+    void executar(async () => {
+      const resposta = await requisitar(`/livros/isbn/${encodeURIComponent(isbn)}`, autorizacao)
+      const { capasDisponiveis = [], ...livro }: ResultadoBuscaLivro = await resposta.json()
+      setCapas(capasDisponiveis)
+      setLeitura({
+        ...livro,
+        capaId: leitura.capaId !== null && capasDisponiveis.includes(leitura.capaId)
+          ? leitura.capaId : livro.capaId,
+      })
+      setMensagem('Livro encontrado. Confira os dados antes de salvar o clube.')
     })
   }
 
@@ -178,10 +261,37 @@ function Clubes() {
     })
   }
 
+  if (!autorizacao) {
+    return (
+      <TelaAcesso>
+        <header>
+          <h2>Entre na sua conta</h2>
+        </header>
+
+        <form onSubmit={entrar}>
+          <div className="campo">
+            <label htmlFor="conta-email">E-mail</label>
+            <input id="conta-email" name="email" type="email" autoComplete="username" value={conta}
+              placeholder="voce@exemplo.com" required disabled={ocupado}
+              onChange={(evento) => setConta(evento.target.value)} />
+          </div>
+          <CampoSenha id="conta-senha" name="senha" autoComplete="current-password" value={senha}
+            required disabled={ocupado} onChange={(evento) => setSenha(evento.target.value)} />
+          {erro && <div className="mensagem mensagem-erro" role="alert">{erro}</div>}
+          <button className="botao-cadastrar" type="submit" disabled={ocupado}>
+            {ocupado ? 'Entrando…' : 'Entrar'}
+          </button>
+        </form>
+
+        <a className="link-entrar" href="/cadastro">Criar uma conta</a>
+      </TelaAcesso>
+    )
+  }
+
   return (
     <main className="perfil-page clubes-page">
       <header className="perfil-topo">
-        <a className="perfil-marca" href="/">
+        <a className="perfil-marca" href="/" onClick={navegar}>
           <span className="perfil-marca-icone" aria-hidden="true">📚</span>
           <span>Clube do Livro</span>
         </a>
@@ -192,10 +302,8 @@ function Clubes() {
               <span>{contaAutenticada.email}</span>
             </div>
           )}
-          <a className="perfil-voltar" href="/perfil">Meu perfil</a>
-          {autorizacao && (
-            <button className="perfil-voltar clubes-sair" type="button" onClick={sair} disabled={ocupado}>Sair</button>
-          )}
+          <a className="perfil-voltar" href="/perfil" onClick={navegar}>Meu perfil</a>
+          <button className="perfil-voltar clubes-sair" type="button" onClick={sair} disabled={ocupado}>Sair</button>
         </nav>
       </header>
 
@@ -204,28 +312,6 @@ function Clubes() {
           <h1>Clubes do livro</h1>
         </div>
 
-        {!autorizacao ? (
-          <section className="clubes-painel clubes-login">
-            <h2>Entrar para gerenciar clubes</h2>
-            <form className="perfil-formulario" onSubmit={entrar}>
-              <div className="campo">
-                <label htmlFor="conta-email">E-mail da conta</label>
-                <input id="conta-email" type="email" autoComplete="username" value={conta} required
-                  disabled={ocupado} onChange={(evento) => setConta(evento.target.value)} />
-              </div>
-              <div className="campo">
-                <label htmlFor="conta-senha">Senha</label>
-                <input id="conta-senha" type="password" autoComplete="current-password" value={senha} required
-                  disabled={ocupado} onChange={(evento) => setSenha(evento.target.value)} />
-              </div>
-              {erro && <p className="mensagem mensagem-erro" role="alert">{erro}</p>}
-              <button className="botao-salvar" type="submit" disabled={ocupado}>
-                {ocupado ? 'Entrando…' : 'Entrar'}
-              </button>
-              <a href="/">Criar uma conta</a>
-            </form>
-          </section>
-        ) : (
         <div className="clubes-layout" aria-busy={ocupado}>
           <aside className="clubes-menu" aria-labelledby="clubes-lista">
             <h2 id="clubes-lista">Meus clubes</h2>
@@ -266,6 +352,98 @@ function Clubes() {
                   <textarea id="clube-descricao" value={descricao} maxLength={1000} rows={4} required disabled={ocupado}
                     onChange={(evento) => setDescricao(evento.target.value)} />
                 </div>
+                <details className="clubes-leitura" ref={secaoLeitura}>
+                  <summary>Primeira leitura <span>(opcional)</span></summary>
+                  <fieldset
+                    className="clubes-leitura-campos"
+                    aria-label="Dados da primeira leitura"
+                    disabled={ocupado}
+                    onInvalidCapture={() => {
+                      if (secaoLeitura.current) secaoLeitura.current.open = true
+                    }}
+                  >
+                  <div className="clubes-form-membro">
+                    <div className="campo">
+                      <label htmlFor="leitura-isbn">ISBN</label>
+                      <input id="leitura-isbn" value={leitura.isbn ?? ''} maxLength={40}
+                        placeholder="ISBN-10 ou ISBN-13"
+                        onChange={(evento) => {
+                          setLeitura({ ...leitura, isbn: evento.target.value, capaId: null })
+                          setCapas([])
+                        }} />
+                    </div>
+                    <button className="botao-secundario" type="button" disabled={ocupado} onClick={buscarLivro}>
+                      Buscar livro
+                    </button>
+                  </div>
+                  {leitura.capaId !== null && (
+                    <div className="clubes-capas">
+                      <img className="clubes-capa" key={leitura.capaId}
+                        src={urlCapa(leitura.capaId, 'M')}
+                        alt={`Capa escolhida de ${leitura.titulo}`}
+                        referrerPolicy="no-referrer"
+                        onError={(evento) => { evento.currentTarget.hidden = true }} />
+                      {capas.length > 1 && (
+                        <div>
+                          <p className="clubes-capas-titulo" id="opcoes-capa">Escolha uma capa</p>
+                          <div className="clubes-capas-opcoes" role="group" aria-labelledby="opcoes-capa">
+                            {capas.map((id, indice) => (
+                              <button type="button" key={id} aria-label={`Capa ${indice + 1}`}
+                                aria-pressed={leitura.capaId === id}
+                                onClick={() => setLeitura({ ...leitura, capaId: id })}>
+                                <img src={urlCapa(id, 'S')} alt="" loading="lazy" referrerPolicy="no-referrer"
+                                  onError={(evento) => { evento.currentTarget.hidden = true }} />
+                                <span>Capa {indice + 1}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <div className="campo">
+                    <label htmlFor="leitura-titulo">Título do livro</label>
+                    <input id="leitura-titulo" value={leitura.titulo} maxLength={300}
+                      onChange={(evento) => setLeitura({ ...leitura, titulo: evento.target.value })} />
+                  </div>
+                  <div className="campo">
+                    <label htmlFor="leitura-autor">Autor</label>
+                    <input id="leitura-autor" value={leitura.autor ?? ''} maxLength={300}
+                      onChange={(evento) => setLeitura({ ...leitura, autor: evento.target.value })} />
+                  </div>
+                  <div className="campo">
+                    <label htmlFor="leitura-editora">Editora</label>
+                    <input id="leitura-editora" value={leitura.editora ?? ''} maxLength={200}
+                      onChange={(evento) => setLeitura({ ...leitura, editora: evento.target.value })} />
+                  </div>
+                  <div className="clubes-leitura-metadados">
+                    <div className="campo">
+                      <label htmlFor="leitura-publicacao">Publicação</label>
+                      <input id="leitura-publicacao" value={leitura.publicacao ?? ''} maxLength={80}
+                        onChange={(evento) => setLeitura({ ...leitura, publicacao: evento.target.value })} />
+                    </div>
+                    <div className="campo">
+                      <label htmlFor="leitura-idioma">Idioma</label>
+                      <input id="leitura-idioma" value={leitura.idioma ?? ''} maxLength={80}
+                        onChange={(evento) => setLeitura({ ...leitura, idioma: evento.target.value })} />
+                    </div>
+                    <div className="campo">
+                      <label htmlFor="leitura-paginas">Páginas</label>
+                      <input id="leitura-paginas" type="number" min={1} max={2147483647}
+                        value={leitura.paginas ?? ''}
+                        onChange={(evento) => setLeitura({
+                          ...leitura,
+                          paginas: Number.isFinite(evento.target.valueAsNumber) ? evento.target.valueAsNumber : null,
+                        })} />
+                    </div>
+                  </div>
+                  <div className="campo">
+                    <label htmlFor="leitura-sinopse">Sinopse do livro</label>
+                    <textarea id="leitura-sinopse" value={leitura.sinopse ?? ''} maxLength={4000} rows={4}
+                      onChange={(evento) => setLeitura({ ...leitura, sinopse: evento.target.value })} />
+                  </div>
+                  </fieldset>
+                </details>
                 <div className="perfil-acoes">
                   <button className="botao-salvar" type="submit" disabled={ocupado}>
                     {clube ? 'Salvar alterações' : 'Criar clube'}
@@ -303,7 +481,6 @@ function Clubes() {
             )}
           </div>
         </div>
-        )}
       </section>
     </main>
   )

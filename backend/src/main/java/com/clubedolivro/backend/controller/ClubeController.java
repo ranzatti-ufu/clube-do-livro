@@ -5,6 +5,8 @@ import com.clubedolivro.backend.dto.ClubeMembroResponse;
 import com.clubedolivro.backend.dto.ClubeRequest;
 import com.clubedolivro.backend.dto.ClubeResponse;
 import com.clubedolivro.backend.dto.ContaClubeResponse;
+import com.clubedolivro.backend.dto.LivroPorIsbnResponse;
+import com.clubedolivro.backend.service.CatalogoLivrosService;
 import com.clubedolivro.backend.service.ClubeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -28,9 +30,16 @@ import java.util.UUID;
 public class ClubeController {
 
     private final ClubeService clubeService;
+    private final CatalogoLivrosService catalogoLivrosService;
 
-    public ClubeController(ClubeService clubeService) {
+    public ClubeController(ClubeService clubeService, CatalogoLivrosService catalogoLivrosService) {
         this.clubeService = clubeService;
+        this.catalogoLivrosService = catalogoLivrosService;
+    }
+
+    @GetMapping("/livros/isbn/{isbn}")
+    public LivroPorIsbnResponse buscarLivro(@PathVariable String isbn) {
+        return catalogoLivrosService.buscarPorIsbn(isbn);
     }
 
     @GetMapping("/csrf")

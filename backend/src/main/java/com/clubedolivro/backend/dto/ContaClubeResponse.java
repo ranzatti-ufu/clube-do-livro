@@ -1,4 +1,6 @@
 package com.clubedolivro.backend.dto;
 
-public record ContaClubeResponse(String nome, String email) {
+import java.util.UUID;
+
+public record ContaClubeResponse(UUID id, String nome, String email) {
 }

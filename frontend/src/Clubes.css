@@ -13,18 +13,6 @@
   border-radius: 20px;
 }
 
-.clubes-login {
-  max-width: 480px;
-}
-
-.clubes-login a {
-  color: #355b49;
-}
-
-.clubes-login .mensagem {
-  margin: 0;
-}
-
 .clubes-sair {
   padding: 0;
   border: 0;
@@ -115,6 +103,89 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
+  gap: 12px;
+}
+
+.clubes-leitura {
+  min-width: 0;
+  border: 1px solid #d8d1c5;
+  border-radius: 12px;
+}
+
+.clubes-leitura summary {
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clubes-leitura summary span {
+  font-size: 0.85em;
+  font-weight: 400;
+}
+
+.clubes-leitura-campos {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 16px 16px;
+  border: 0;
+}
+
+.clubes-capa {
+  max-width: 120px;
+  max-height: 170px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.clubes-capas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.clubes-capas-titulo {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.clubes-capas-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clubes-capas-opcoes button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 6px;
+  color: #355b49;
+  background: #fff;
+  border: 2px solid #d8d1c5;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.clubes-capas-opcoes button[aria-pressed="true"] {
+  border-color: #355b49;
+  background: #e7f5ec;
+  font-weight: 700;
+}
+
+.clubes-capas-opcoes img {
+  width: 48px;
+  height: 66px;
+  object-fit: contain;
+}
+
+.clubes-leitura-metadados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
   gap: 12px;
 }
 

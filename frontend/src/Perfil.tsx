@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type MouseEventHandler } from 'react'
 import './Perfil.css'
 
 type PerfilUsuario = {
@@ -11,8 +11,14 @@ type PerfilUsuario = {
 const API_URL = 'http://localhost:8080/api/usuarios'
 const USUARIO_DEMONSTRACAO_ID = '886924f2-a4d5-47c5-a016-283d3fc41d78'
 
-function Perfil() {
-  const usuarioId = localStorage.getItem('usuarioId') ?? USUARIO_DEMONSTRACAO_ID
+type PerfilProps = {
+  navegar: MouseEventHandler<HTMLAnchorElement>
+  contaId?: string
+  onNomeSalvo: (id: string, nome: string) => void
+}
+
+function Perfil({ navegar, contaId, onNomeSalvo }: PerfilProps) {
+  const usuarioId = contaId ?? localStorage.getItem('usuarioId') ?? USUARIO_DEMONSTRACAO_ID
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [fotoPerfilUrl, setFotoPerfilUrl] = useState('')
@@ -98,6 +104,7 @@ function Perfil() {
       }
 
       let perfilAtualizado: PerfilUsuario = await nomeResponse.json()
+      onNomeSalvo(perfilAtualizado.id, perfilAtualizado.nome)
 
       if (fotoNormalizada) {
         const fotoResponse = await fetch(`${API_URL}/${usuarioId}/perfil/foto`, {
@@ -133,14 +140,13 @@ function Perfil() {
   return (
     <main className="perfil-page">
       <header className="perfil-topo">
-        <a className="perfil-marca" href="/">
+        <a className="perfil-marca" href="/" onClick={navegar}>
           <span className="perfil-marca-icone" aria-hidden="true">📚</span>
           <span>Clube do Livro</span>
         </a>
 
         <nav className="perfil-navegacao" aria-label="Navegação principal">
-          <a className="perfil-voltar" href="/clubes">Clubes</a>
-          <a className="perfil-voltar" href="/">Voltar ao cadastro</a>
+          <a className="perfil-voltar" href="/clubes" onClick={navegar}>Clubes</a>
         </nav>
       </header>
 
@@ -238,7 +244,7 @@ function Perfil() {
                 )}
 
                 <div className="perfil-acoes">
-                  <a className="botao-secundario" href="/perfil">Cancelar</a>
+                  <a className="botao-secundario" href="/clubes" onClick={navegar}>Cancelar</a>
                   <button className="botao-salvar" type="submit" disabled={salvando}>
                     {salvando ? 'Salvando...' : 'Salvar alterações'}
                   </button>

@@ -172,22 +172,28 @@
 }
 
 .senha-container input {
-  padding-right: 85px;
+  padding-right: 52px;
 }
 
 .mostrar-senha {
   position: absolute;
   top: 50%;
-  right: 12px;
-  padding: 5px;
+  right: 8px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
   color: #47705d;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
   background: transparent;
   border: 0;
+  border-radius: 8px;
   cursor: pointer;
   transform: translateY(-50%);
+}
+
+.mostrar-senha:hover:not(:disabled) {
+  background: #e7f5ec;
 }
 
 .botao-cadastrar {
@@ -217,6 +223,14 @@
 .mostrar-senha:focus-visible {
   outline: 3px solid rgba(71, 112, 93, 0.3);
   outline-offset: 2px;
+}
+
+.link-entrar {
+  display: block;
+  margin-top: 20px;
+  color: #355b49;
+  font-weight: 700;
+  text-align: center;
 }
 
 .aviso {

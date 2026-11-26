@@ -1,6 +1,7 @@
 package com.clubedolivro.backend.model;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -25,6 +26,9 @@ public class Clube {
 
     @Column(nullable = false, length = 1000)
     private String descricao;
+
+    @Embedded
+    private PrimeiraLeitura primeiraLeitura;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organizador_id", nullable = false, updatable = false)
@@ -61,5 +65,13 @@ public class Clube {
 
     public Usuario getOrganizador() {
         return organizador;
+    }
+
+    public PrimeiraLeitura getPrimeiraLeitura() {
+        return primeiraLeitura;
+    }
+
+    public void setPrimeiraLeitura(PrimeiraLeitura primeiraLeitura) {
+        this.primeiraLeitura = primeiraLeitura;
     }
 }

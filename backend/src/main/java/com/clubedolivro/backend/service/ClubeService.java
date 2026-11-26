@@ -5,8 +5,10 @@ import com.clubedolivro.backend.dto.ClubeMembroResponse;
 import com.clubedolivro.backend.dto.ClubeRequest;
 import com.clubedolivro.backend.dto.ClubeResponse;
 import com.clubedolivro.backend.dto.ContaClubeResponse;
+import com.clubedolivro.backend.dto.PrimeiraLeituraRequest;
 import com.clubedolivro.backend.model.Clube;
 import com.clubedolivro.backend.model.ClubeMembro;
+import com.clubedolivro.backend.model.PrimeiraLeitura;
 import com.clubedolivro.backend.model.Usuario;
 import com.clubedolivro.backend.repository.ClubeMembroRepository;
 import com.clubedolivro.backend.repository.ClubeRepository;
@@ -41,13 +43,14 @@ public class ClubeService {
         Usuario organizador = buscarUsuario(usuarioId);
 
         Clube clube = new Clube(request.nome().strip(), request.descricao().strip(), organizador);
+        aplicarPrimeiraLeitura(clube, request.primeiraLeitura());
         return ClubeResponse.from(clubeRepository.save(clube));
     }
 
     @Transactional(readOnly = true)
     public ContaClubeResponse consultarConta(UUID usuarioId) {
         Usuario usuario = buscarUsuario(usuarioId);
-        return new ContaClubeResponse(usuario.getNome(), usuario.getEmail());
+        return new ContaClubeResponse(usuario.getId(), usuario.getNome(), usuario.getEmail());
     }
 
     private Usuario buscarUsuario(UUID usuarioId) {
@@ -76,7 +79,30 @@ public class ClubeService {
 
         clube.setNome(request.nome().strip());
         clube.setDescricao(request.descricao().strip());
+        aplicarPrimeiraLeitura(clube, request.primeiraLeitura());
         return ClubeResponse.from(clube);
+    }
+
+    private void aplicarPrimeiraLeitura(Clube clube, PrimeiraLeituraRequest leitura) {
+        if (leitura == null) {
+            return;
+        }
+        String isbn = textoOpcional(leitura.isbn());
+        clube.setPrimeiraLeitura(new PrimeiraLeitura(
+                isbn == null ? null : CatalogoLivrosService.normalizarIsbn(isbn),
+                leitura.titulo().strip(),
+                textoOpcional(leitura.autor()),
+                textoOpcional(leitura.editora()),
+                leitura.capaId(),
+                textoOpcional(leitura.publicacao()),
+                textoOpcional(leitura.idioma()),
+                leitura.paginas(),
+                textoOpcional(leitura.sinopse())
+        ));
+    }
+
+    private static String textoOpcional(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.strip();
     }
 
     @Transactional(readOnly = true)

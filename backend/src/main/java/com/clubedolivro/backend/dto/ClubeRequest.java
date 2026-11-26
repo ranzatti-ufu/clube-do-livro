@@ -1,5 +1,6 @@
 package com.clubedolivro.backend.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -10,6 +11,8 @@ public record ClubeRequest(
 
         @NotBlank(message = "A descrição do clube é obrigatória")
         @Size(max = 1000, message = "A descrição do clube deve ter no máximo 1000 caracteres")
-        String descricao
+        String descricao,
+
+        @Valid PrimeiraLeituraRequest primeiraLeitura
 ) {
 }

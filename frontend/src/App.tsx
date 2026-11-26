@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type MouseEvent } from 'react'
 import './App.css'
 import Perfil from './Perfil'
-import Clubes from './Clubes'
+import Clubes, { type ContaAutenticada } from './Clubes'
+import TelaAcesso from './TelaAcesso'
+import CampoSenha from './CampoSenha'
 
 type UsuarioResponse = {
   id: string
@@ -11,21 +13,64 @@ type UsuarioResponse = {
 }
 
 function App() {
+  const [caminho, setCaminho] = useState(() => window.location.pathname)
+  const [contaAutenticada, setContaAutenticada] = useState<ContaAutenticada | null>(null)
+
+  function atualizarNomeDaConta(id: string, nome: string) {
+    setContaAutenticada((conta) => conta?.id === id ? { ...conta, nome } : conta)
+  }
+
+  useEffect(() => {
+    function sincronizarCaminho() {
+      setCaminho(window.location.pathname)
+    }
+
+    window.addEventListener('popstate', sincronizarCaminho)
+    return () => window.removeEventListener('popstate', sincronizarCaminho)
+  }, [])
+
+  function navegar(evento: MouseEvent<HTMLAnchorElement>) {
+    if (evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return
+
+    evento.preventDefault()
+    const destino = evento.currentTarget.pathname
+    if (destino === caminho) return
+
+    if (caminho === '/perfil') {
+      if (window.history.state?.veioDosClubes) {
+        window.history.back()
+        return
+      }
+      window.history.replaceState(null, '', destino)
+    } else {
+      window.history.pushState({ veioDosClubes: destino === '/perfil' }, '', destino)
+    }
+    setCaminho(destino)
+    window.scrollTo(0, 0)
+  }
+
+  const mostrandoPerfil = caminho === '/perfil'
+  if (caminho === '/cadastro') return <Cadastro />
+
+  return (
+    <>
+      <div hidden={mostrandoPerfil}>
+        <Clubes navegar={navegar} contaAutenticada={contaAutenticada} onContaAlterada={setContaAutenticada} />
+      </div>
+      {mostrandoPerfil && (
+        <Perfil navegar={navegar} contaId={contaAutenticada?.id} onNomeSalvo={atualizarNomeDaConta} />
+      )}
+    </>
+  )
+}
+
+function Cadastro() {
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
-  const [mostrarSenha, setMostrarSenha] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [mensagem, setMensagem] = useState('')
   const [sucesso, setSucesso] = useState(false)
-
-  if (window.location.pathname === '/perfil') {
-    return <Perfil />
-  }
-
-  if (window.location.pathname === '/clubes') {
-    return <Clubes />
-  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -82,29 +127,7 @@ function App() {
   }
 
   return (
-      <main className="cadastro-page">
-        <section className="apresentacao">
-          <div className="marca">
-          <span className="marca-icone" aria-hidden="true">
-            📚
-          </span>
-            <span>Clube do Livro</span>
-          </div>
-
-          <div className="apresentacao-conteudo">
-            <p className="destaque">Leia. Compartilhe. Descubra.</p>
-
-            <h1>Histórias ficam melhores quando são compartilhadas.</h1>
-
-            <p>
-              Participe de clubes, descubra novas leituras e converse com
-              pessoas que também são apaixonadas por livros.
-            </p>
-          </div>
-        </section>
-
-        <section className="formulario-area">
-          <div className="formulario-card">
+      <TelaAcesso>
             <header>
               <p className="etapa">Comece agora</p>
               <h2>Crie sua conta</h2>
@@ -141,34 +164,18 @@ function App() {
                 />
               </div>
 
-              <div className="campo">
-                <label htmlFor="senha">Senha</label>
-
-                <div className="senha-container">
-                  <input
-                      id="senha"
-                      name="senha"
-                      type={mostrarSenha ? 'text' : 'password'}
-                      placeholder="Mínimo de 8 caracteres"
-                      value={senha}
-                      onChange={(event) => setSenha(event.target.value)}
-                      minLength={8}
-                      maxLength={72}
-                      disabled={enviando}
-                      required
-                  />
-
-                  <button
-                      className="mostrar-senha"
-                      type="button"
-                      onClick={() => setMostrarSenha(!mostrarSenha)}
-                      disabled={enviando}
-                      aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
-                  >
-                    {mostrarSenha ? 'Ocultar' : 'Mostrar'}
-                  </button>
-                </div>
-              </div>
+              <CampoSenha
+                id="senha"
+                name="senha"
+                autoComplete="new-password"
+                placeholder="Mínimo de 8 caracteres"
+                value={senha}
+                onChange={(event) => setSenha(event.target.value)}
+                minLength={8}
+                maxLength={72}
+                disabled={enviando}
+                required
+              />
 
               {mensagem && (
                   <div
@@ -189,13 +196,15 @@ function App() {
               </button>
             </form>
 
+            <a className="link-entrar" href="/">
+              {sucesso ? 'Entrar com a nova conta' : 'Já tem uma conta? Entrar'}
+            </a>
+
             <p className="aviso">
               Ao criar sua conta, você concorda em participar respeitosamente
               da comunidade.
             </p>
-          </div>
-        </section>
-      </main>
+      </TelaAcesso>
   )
 }
 
