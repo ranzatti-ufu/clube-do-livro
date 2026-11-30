@@ -19,8 +19,11 @@ public interface ClubeMembroRepository extends JpaRepository<ClubeMembro, UUID> 
     Optional<ClubeMembro> findByClube_IdAndUsuario_Id(UUID clubeId, UUID usuarioId);
 
     @Query("""
-            select vinculo.clube from ClubeMembro vinculo where vinculo.usuario.id = :usuarioId
-            order by vinculo.clube.nome, vinculo.clube.id
+            select clube from ClubeMembro vinculo
+            join vinculo.clube clube
+            join fetch clube.organizador
+            where vinculo.usuario.id = :usuarioId
+            order by clube.nome, clube.id
             """)
     List<Clube> listarClubesDoMembro(UUID usuarioId);
 

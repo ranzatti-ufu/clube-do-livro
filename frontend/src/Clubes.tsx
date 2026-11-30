@@ -43,6 +43,7 @@ type Clube = {
   nome: string
   descricao: string
   organizadorId: string
+  organizadorNome?: string
   primeiraLeitura: PrimeiraLeitura | null
 }
 
@@ -523,6 +524,7 @@ function Clubes({ navegar, contaAutenticada, autorizacao, onContaAlterada }: Clu
                 <section className="clubes-painel" role="tabpanel" id="painel-clube-dados"
                   aria-labelledby="aba-clube-dados" hidden={aba !== 'dados'} tabIndex={0}>
                   <h2>{clube.nome}</h2>
+                  {clube.organizadorNome && <p><strong>Organizador</strong> · {clube.organizadorNome}</p>}
                   <p className="clubes-texto">{clube.descricao}</p>
                   {clube.primeiraLeitura && (
                     <p><strong>Primeira leitura:</strong> {clube.primeiraLeitura.titulo}</p>

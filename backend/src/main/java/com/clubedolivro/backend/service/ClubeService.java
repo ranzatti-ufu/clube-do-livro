@@ -88,7 +88,7 @@ public class ClubeService {
     @Transactional(readOnly = true)
     public List<ClubeResponse> listarParticipacoes(UUID usuarioId) {
         return clubeMembroRepository.listarClubesDoMembro(usuarioId).stream()
-                .map(ClubeResponse::from)
+                .map(clube -> ClubeResponse.from(clube, clube.getOrganizador().getNome()))
                 .toList();
     }
 
