@@ -15,6 +15,12 @@ type UsuarioResponse = {
 function App() {
   const [caminho, setCaminho] = useState(() => window.location.pathname)
   const [contaAutenticada, setContaAutenticada] = useState<ContaAutenticada | null>(null)
+  const [autorizacao, setAutorizacao] = useState('')
+
+  function atualizarConta(conta: ContaAutenticada | null, credencial: string) {
+    setContaAutenticada(conta)
+    setAutorizacao(credencial)
+  }
 
   function atualizarNomeDaConta(id: string, nome: string) {
     setContaAutenticada((conta) => conta?.id === id ? { ...conta, nome } : conta)
@@ -49,16 +55,18 @@ function App() {
     window.scrollTo(0, 0)
   }
 
-  const mostrandoPerfil = caminho === '/perfil'
+  const mostrandoPerfil = caminho === '/perfil' && contaAutenticada !== null
   if (caminho === '/cadastro') return <Cadastro />
 
   return (
     <>
       <div hidden={mostrandoPerfil}>
-        <Clubes navegar={navegar} contaAutenticada={contaAutenticada} onContaAlterada={setContaAutenticada} />
+        <Clubes navegar={navegar} contaAutenticada={contaAutenticada}
+          autorizacao={autorizacao} onContaAlterada={atualizarConta} />
       </div>
-      {mostrandoPerfil && (
-        <Perfil navegar={navegar} contaId={contaAutenticada?.id} onNomeSalvo={atualizarNomeDaConta} />
+      {mostrandoPerfil && contaAutenticada && (
+        <Perfil navegar={navegar} usuarioId={contaAutenticada.id}
+          autorizacao={autorizacao} onNomeSalvo={atualizarNomeDaConta} />
       )}
     </>
   )
@@ -105,8 +113,6 @@ function Cadastro() {
       }
 
       const usuario: UsuarioResponse = await response.json()
-
-      localStorage.setItem('usuarioId', usuario.id)
 
       setSucesso(true)
       setMensagem(`Cadastro concluído! Bem-vindo, ${usuario.nome}.`)

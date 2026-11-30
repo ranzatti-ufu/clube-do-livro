@@ -49,8 +49,20 @@
   font-size: 27px;
 }
 
-.clubes-menu .botao-salvar {
-  width: 100%;
+.clubes-introducao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.clubes-introducao h1 {
+  margin: 0;
+}
+
+.clubes-introducao .botao-salvar {
+  width: auto;
+  margin-inline-start: auto;
 }
 
 .clubes-menu ul,
@@ -89,6 +101,143 @@
   margin: 0;
 }
 
+.clubes-acoes-finais {
+  margin-top: 20px;
+}
+
+.clubes-rascunho {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid #d39728;
+  border-inline-start: 5px solid #b85f09;
+  border-radius: 10px;
+  background: #fff1c2;
+  color: #573300;
+}
+
+.clubes-rascunho p {
+  margin: 0 0 8px;
+}
+
+.clubes-menu .clubes-participacoes {
+  margin-top: 24px;
+}
+
+.clubes-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #d8d1c5;
+}
+
+.clubes-abas button {
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #355b49;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clubes-abas button:hover {
+  background: #eeeae2;
+}
+
+.clubes-abas button[aria-selected="true"] {
+  background: #e7f5ec;
+  border-color: #47705d;
+}
+
+.clubes-atividade-lista {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clubes-atividade-lista > li {
+  padding: 14px 0;
+  border-bottom: 1px solid #e5dfd4;
+  overflow-wrap: anywhere;
+}
+
+.clubes-atividade-lista p {
+  margin: 6px 0 0;
+}
+
+.clubes-atividade-form,
+.clubes-spoiler {
+  margin-top: 14px;
+}
+
+.clubes-atividade-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.clubes-atividade-cabecalho h2 {
+  margin: 0;
+}
+
+.clubes-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.clubes-atividades select {
+  padding: 12px;
+  border: 1px solid #d8d1c5;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.clubes-filtro-capitulo {
+  max-width: 220px;
+}
+
+.clubes-spoiler summary {
+  cursor: pointer;
+  color: #355b49;
+  font-weight: 700;
+}
+
+.clubes-dialogo {
+  width: min(490px, calc(100% - 32px));
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid #e5dfd4;
+  border-radius: 20px;
+  color: inherit;
+}
+
+.clubes-dialogo::backdrop {
+  background: #15271db3;
+}
+
+.clubes-dialogo-encontro {
+  box-sizing: border-box;
+  width: min(620px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+}
+
+.clubes-excluir {
+  color: #8d2929;
+  border-color: #d8abab;
+}
+
+.clubes-confirmar-exclusao {
+  background: #8d2929;
+}
+
 .clubes-painel textarea {
   width: 100%;
   padding: 12px 15px;
@@ -106,22 +255,94 @@
   gap: 12px;
 }
 
-.clubes-leitura {
-  min-width: 0;
-  border: 1px solid #d8d1c5;
-  border-radius: 12px;
+.clubes-tabela {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  text-align: left;
 }
 
-.clubes-leitura summary {
-  padding: 14px 16px;
-  border-radius: 12px;
-  font-weight: 700;
+.clubes-tabela th,
+.clubes-tabela td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5dfd4;
+}
+
+.clubes-tabela th {
+  background: #f5f2ec;
+  font-size: 14px;
+}
+
+.clubes-tabela tr > :nth-child(2) {
+  width: 1%;
+  text-align: center;
+}
+
+.clubes-tabela td :is(strong, span, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.clubes-acoes-tabela {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.clubes-tabela small {
+  margin-top: 2px;
+  color: #6c6358;
+}
+
+.clubes-acao-tabela {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #d8d1c5;
+  border-radius: 8px;
+  background: #fff;
+  color: #355b49;
   cursor: pointer;
 }
 
-.clubes-leitura summary span {
-  font-size: 0.85em;
-  font-weight: 400;
+.clubes-acao-tabela-excluir {
+  color: #8d2929;
+}
+
+.clubes-acao-tabela:hover:not(:disabled) {
+  background: #f5f2ec;
+}
+
+.clubes-email-membro {
+  position: relative;
+  min-width: 0;
+}
+
+.clubes-emails-sugeridos {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 4px);
+  inset-inline: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #d8d1c5;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px #0002;
+}
+
+.clubes-emails-sugeridos li {
+  padding: 9px 12px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.clubes-emails-sugeridos li:hover,
+.clubes-emails-sugeridos li[aria-selected="true"] {
+  background: #e7f5ec;
 }
 
 .clubes-leitura-campos {
@@ -129,7 +350,7 @@
   gap: 14px;
   min-width: 0;
   margin: 0;
-  padding: 0 16px 16px;
+  padding: 0;
   border: 0;
 }
 

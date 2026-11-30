@@ -12,8 +12,12 @@ import com.clubedolivro.backend.model.PrimeiraLeitura;
 import com.clubedolivro.backend.model.Usuario;
 import com.clubedolivro.backend.repository.ClubeMembroRepository;
 import com.clubedolivro.backend.repository.ClubeRepository;
+import com.clubedolivro.backend.repository.LoteClubeSalvoRepository;
+import com.clubedolivro.backend.repository.SugestaoLivroRepository;
 import com.clubedolivro.backend.repository.UsuarioRepository;
+import com.clubedolivro.backend.repository.VotoLivroRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,15 +31,24 @@ public class ClubeService {
     private final ClubeRepository clubeRepository;
     private final ClubeMembroRepository clubeMembroRepository;
     private final UsuarioRepository usuarioRepository;
+    private final SugestaoLivroRepository sugestoes;
+    private final VotoLivroRepository votos;
+    private final LoteClubeSalvoRepository lotes;
 
     public ClubeService(
             ClubeRepository clubeRepository,
             ClubeMembroRepository clubeMembroRepository,
-            UsuarioRepository usuarioRepository
+            UsuarioRepository usuarioRepository,
+            SugestaoLivroRepository sugestoes,
+            VotoLivroRepository votos,
+            LoteClubeSalvoRepository lotes
     ) {
         this.clubeRepository = clubeRepository;
         this.clubeMembroRepository = clubeMembroRepository;
         this.usuarioRepository = usuarioRepository;
+        this.sugestoes = sugestoes;
+        this.votos = votos;
+        this.lotes = lotes;
     }
 
     @Transactional
@@ -72,10 +85,30 @@ public class ClubeService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<ClubeResponse> listarParticipacoes(UUID usuarioId) {
+        return clubeMembroRepository.listarClubesDoMembro(usuarioId).stream()
+                .map(ClubeResponse::from)
+                .toList();
+    }
+
+    @Transactional
+    public void excluir(UUID id, UUID usuarioId, String nomeConfirmado) {
+        Clube clube = buscarClubeParaAlterarMembros(id, usuarioId);
+        if (!clube.getNome().equals(nomeConfirmado)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Digite o nome atual do clube para confirmar a exclusão");
+        }
+        // Os votos referenciam tanto a rodada quanto a sugestão. Remova-os antes das opções.
+        votos.excluirVotosDoClube(id);
+        sugestoes.excluirSugestoesDoClube(id);
+        clubeMembroRepository.excluirVinculosDoClube(id);
+        lotes.excluirLotesDoClube(id);
+        clubeRepository.delete(clube);
+    }
+
     @Transactional
     public ClubeResponse atualizar(UUID id, UUID usuarioId, ClubeRequest request) {
-        Clube clube = buscarClube(id);
-        validarOrganizador(clube, usuarioId);
+        Clube clube = buscarClubeParaAlterarMembros(id, usuarioId);
 
         clube.setNome(request.nome().strip());
         clube.setDescricao(request.descricao().strip());
@@ -113,6 +146,16 @@ public class ClubeService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<String> sugerirEmailsDeMembros(UUID clubeId, UUID solicitanteId, String email) {
+        validarOrganizador(buscarClube(clubeId), solicitanteId);
+        String trecho = email.strip();
+        if (trecho.length() < 3 || trecho.length() > 255) {
+            return List.of();
+        }
+        return usuarioRepository.sugerirEmails(clubeId, solicitanteId, trecho, PageRequest.ofSize(8));
+    }
+
     @Transactional
     public ClubeMembroResponse adicionarMembro(
             UUID clubeId, UUID solicitanteId, AdicionarClubeMembroRequest request
@@ -143,12 +186,23 @@ public class ClubeService {
         clubeMembroRepository.delete(membro);
     }
 
-    private Clube buscarClubeParaAlterarMembros(UUID clubeId, UUID solicitanteId) {
+    Clube buscarClubeParaAlterarMembros(UUID clubeId, UUID solicitanteId) {
         Clube clube = clubeRepository.findByIdForUpdate(clubeId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Clube não encontrado"
                 ));
         validarOrganizador(clube, solicitanteId);
+        return clube;
+    }
+
+    Clube buscarClubeDoParticipante(UUID id, UUID usuarioId, boolean paraAlteracao) {
+        Clube clube = paraAlteracao
+                ? clubeRepository.findByIdForUpdate(id).orElseThrow(() -> clubeNaoEncontrado())
+                : buscarClube(id);
+        if (!clube.getOrganizador().getId().equals(usuarioId)
+                && !clubeMembroRepository.existsByClube_IdAndUsuario_Id(id, usuarioId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Operação reservada aos participantes do clube");
+        }
         return clube;
     }
 
@@ -161,9 +215,10 @@ public class ClubeService {
     }
 
     private Clube buscarClube(UUID id) {
-        return clubeRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Clube não encontrado"
-                ));
+        return clubeRepository.findById(id).orElseThrow(ClubeService::clubeNaoEncontrado);
+    }
+
+    private static ResponseStatusException clubeNaoEncontrado() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Clube não encontrado");
     }
 }

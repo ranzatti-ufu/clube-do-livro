@@ -9,6 +9,8 @@ import com.clubedolivro.backend.dto.LivroPorIsbnResponse;
 import com.clubedolivro.backend.service.CatalogoLivrosService;
 import com.clubedolivro.backend.service.ClubeService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -57,6 +60,11 @@ public class ClubeController {
         return clubeService.listarDoOrganizador(usuarioId(solicitante));
     }
 
+    @GetMapping("/participacoes")
+    public List<ClubeResponse> listarParticipacoes(Principal solicitante) {
+        return clubeService.listarParticipacoes(usuarioId(solicitante));
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ClubeResponse criar(
@@ -80,12 +88,34 @@ public class ClubeController {
         return clubeService.atualizar(id, usuarioId(solicitante), request);
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluir(
+            @PathVariable UUID id,
+            Principal solicitante,
+            @Valid @RequestBody ConfirmacaoExclusao request
+    ) {
+        clubeService.excluir(id, usuarioId(solicitante), request.nome());
+    }
+
+    public record ConfirmacaoExclusao(@NotBlank @Size(max = 100) String nome) {
+    }
+
     @GetMapping("/{id}/membros")
     public List<ClubeMembroResponse> listarMembros(
             @PathVariable UUID id,
             Principal solicitante
     ) {
         return clubeService.listarMembros(id, usuarioId(solicitante));
+    }
+
+    @GetMapping("/{id}/membros/sugestoes")
+    public List<String> sugerirEmailsDeMembros(
+            @PathVariable UUID id,
+            Principal solicitante,
+            @RequestParam String email
+    ) {
+        return clubeService.sugerirEmailsDeMembros(id, usuarioId(solicitante), email);
     }
 
     @PostMapping("/{id}/membros")

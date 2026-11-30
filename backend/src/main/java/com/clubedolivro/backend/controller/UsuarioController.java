@@ -13,11 +13,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
 import java.util.UUID;
 
 @RestController
@@ -39,19 +39,19 @@ public class UsuarioController {
     }
 
     @GetMapping("/{id}/perfil")
-    public PerfilUsuarioResponse consultarPerfil(@PathVariable UUID id) {
-        return usuarioService.consultarPerfil(id);
+    public PerfilUsuarioResponse consultarPerfil(@PathVariable UUID id, Principal solicitante) {
+        return usuarioService.consultarPerfil(id, UUID.fromString(solicitante.getName()));
     }
 
     @PutMapping("/{id}/perfil")
     public PerfilUsuarioResponse atualizarPerfil(
             @PathVariable UUID id,
-            @RequestHeader("X-Usuario-Id") UUID usuarioSolicitanteId,
+            Principal solicitante,
             @Valid @RequestBody AtualizarPerfilRequest request
     ) {
         return usuarioService.atualizarPerfil(
                 id,
-                usuarioSolicitanteId,
+                UUID.fromString(solicitante.getName()),
                 request
         );
     }
@@ -59,12 +59,12 @@ public class UsuarioController {
     @PutMapping("/{id}/perfil/foto")
     public PerfilUsuarioResponse atualizarFotoPerfil(
             @PathVariable UUID id,
-            @RequestHeader("X-Usuario-Id") UUID usuarioSolicitanteId,
+            Principal solicitante,
             @Valid @RequestBody AtualizarFotoPerfilRequest request
     ) {
         return usuarioService.atualizarFotoPerfil(
                 id,
-                usuarioSolicitanteId,
+                UUID.fromString(solicitante.getName()),
                 request
         );
     }

@@ -16,6 +16,12 @@ public class CorsConfig implements WebMvcConfigurer {
                 .allowCredentials(true);
 
         registry
+                .addMapping("/api/usuarios/**")
+                .allowedOrigins("http://localhost:5173", "http://localhost:5174")
+                .allowedMethods("GET", "POST", "PUT", "OPTIONS")
+                .allowedHeaders("*")
+                .allowCredentials(true);
+        registry
                 .addMapping("/api/**")
                 .allowedOrigins("http://localhost:5173", "http://localhost:5174")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")

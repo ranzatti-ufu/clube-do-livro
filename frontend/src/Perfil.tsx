@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type MouseEventHandler } from 'react'
 import './Perfil.css'
+import { atualizarPerfil, consultarPerfil } from './apiClubes'
 
 type PerfilUsuario = {
   id: string
@@ -8,17 +9,14 @@ type PerfilUsuario = {
   fotoPerfilUrl: string | null
 }
 
-const API_URL = 'http://localhost:8080/api/usuarios'
-const USUARIO_DEMONSTRACAO_ID = '886924f2-a4d5-47c5-a016-283d3fc41d78'
-
 type PerfilProps = {
   navegar: MouseEventHandler<HTMLAnchorElement>
-  contaId?: string
+  usuarioId: string
+  autorizacao: string
   onNomeSalvo: (id: string, nome: string) => void
 }
 
-function Perfil({ navegar, contaId, onNomeSalvo }: PerfilProps) {
-  const usuarioId = contaId ?? localStorage.getItem('usuarioId') ?? USUARIO_DEMONSTRACAO_ID
+function Perfil({ navegar, usuarioId, autorizacao, onNomeSalvo }: PerfilProps) {
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [fotoPerfilUrl, setFotoPerfilUrl] = useState('')
@@ -38,19 +36,17 @@ function Perfil({ navegar, contaId, onNomeSalvo }: PerfilProps) {
   }, [nome])
 
   useEffect(() => {
+    const controle = new AbortController()
     async function carregarPerfil() {
       try {
-        const response = await fetch(`${API_URL}/${usuarioId}/perfil`)
-
-        if (!response.ok) {
-          throw new Error('Não foi possível carregar o perfil.')
-        }
-
+        const response = await consultarPerfil(usuarioId, autorizacao, controle.signal)
         const perfil: PerfilUsuario = await response.json()
+        if (controle.signal.aborted) return
         setNome(perfil.nome)
         setEmail(perfil.email)
         setFotoPerfilUrl(perfil.fotoPerfilUrl ?? '')
       } catch (falha) {
+        if (controle.signal.aborted) return
         setErro(true)
         setMensagem(
           falha instanceof Error
@@ -58,12 +54,13 @@ function Perfil({ navegar, contaId, onNomeSalvo }: PerfilProps) {
             : 'Ocorreu um erro ao carregar o perfil.',
         )
       } finally {
-        setCarregando(false)
+        if (!controle.signal.aborted) setCarregando(false)
       }
     }
 
     void carregarPerfil()
-  }, [usuarioId])
+    return () => controle.abort()
+  }, [usuarioId, autorizacao])
 
   async function salvarPerfil(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -87,38 +84,13 @@ function Perfil({ navegar, contaId, onNomeSalvo }: PerfilProps) {
 
     setSalvando(true)
 
-    const headers = {
-      'Content-Type': 'application/json',
-      'X-Usuario-Id': usuarioId,
-    }
-
     try {
-      const nomeResponse = await fetch(`${API_URL}/${usuarioId}/perfil`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({ nome: nomeNormalizado }),
+      const resposta = await atualizarPerfil(usuarioId, autorizacao, {
+        nome: nomeNormalizado,
+        fotoPerfilUrl: fotoNormalizada,
       })
-
-      if (!nomeResponse.ok) {
-        throw new Error('Não foi possível atualizar o nome.')
-      }
-
-      let perfilAtualizado: PerfilUsuario = await nomeResponse.json()
+      const perfilAtualizado: PerfilUsuario = await resposta.json()
       onNomeSalvo(perfilAtualizado.id, perfilAtualizado.nome)
-
-      if (fotoNormalizada) {
-        const fotoResponse = await fetch(`${API_URL}/${usuarioId}/perfil/foto`, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify({ fotoPerfilUrl: fotoNormalizada }),
-        })
-
-        if (!fotoResponse.ok) {
-          throw new Error('O nome foi salvo, mas não foi possível atualizar a foto.')
-        }
-
-        perfilAtualizado = await fotoResponse.json()
-      }
 
       setNome(perfilAtualizado.nome)
       setEmail(perfilAtualizado.email)

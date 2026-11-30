@@ -51,7 +51,8 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public PerfilUsuarioResponse consultarPerfil(UUID id) {
+    public PerfilUsuarioResponse consultarPerfil(UUID id, UUID usuarioSolicitanteId) {
+        validarAcessoAoProprioPerfil(id, usuarioSolicitanteId);
         Usuario usuario = buscarUsuario(id);
         return PerfilUsuarioResponse.from(usuario);
     }
@@ -66,6 +67,9 @@ public class UsuarioService {
 
         Usuario usuario = buscarUsuario(id);
         usuario.setNome(request.nome().trim());
+        if (request.fotoPerfilUrl() != null) {
+            usuario.setFotoPerfilUrl(request.fotoPerfilUrl().isEmpty() ? null : request.fotoPerfilUrl());
+        }
         Usuario usuarioAtualizado = usuarioRepository.save(usuario);
 
         return PerfilUsuarioResponse.from(usuarioAtualizado);
@@ -101,7 +105,7 @@ public class UsuarioService {
         if (!id.equals(usuarioSolicitanteId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Você não pode alterar o perfil de outro usuário"
+                    "Você só pode acessar o próprio perfil"
             );
         }
     }
